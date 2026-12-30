@@ -2,6 +2,8 @@
 
 A local-first household responsibility board with simple rotation.
 
+![Shared Chores in the browser](docs/preview.jpg)
+
 ## MVP contract
 
 - Keep a small local list of household members.
@@ -18,8 +20,19 @@ A local-first household responsibility board with simple rotation.
 
 This first slice proves interoperable sharing, not real-time synchronization. A shared snapshot is a deliberate transfer of board state. Multi-device conflict resolution and live collaboration belong to a later synchronization layer if real use requires them.
 
-## Local checks
+## Links with other apps
+
+Opened by other apps:
+
+- `chores://add?source=maintenance&sourceId=<id>&title=<title>&dueOn=<optional date>` starts a chore from Home Maintenance.
+- `chores://import?data=<board>` offers a board that someone shared. It replaces nothing until the user accepts it.
+
+Ids stay references: the app that an item comes from keeps owning it. The links work between installed phone apps. In a browser they do nothing yet (moritzbrantner/example-apps#61).
+
+## Development
 
 ```sh
-bun run verify
+bun install
+bun run start   # Expo development server
+bun run verify  # tests, type check and web build
 ```
