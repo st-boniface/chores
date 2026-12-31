@@ -27,7 +27,7 @@ Opened by other apps:
 - `chores://add?source=maintenance&sourceId=<id>&title=<title>&dueOn=<optional date>` starts a chore from Home Maintenance.
 - `chores://import?data=<board>` offers a board that someone shared. It replaces nothing until the user accepts it.
 
-Ids stay references: the app that an item comes from keeps owning it. The links work between installed phone apps. In a browser they do nothing yet (moritzbrantner/example-apps#61).
+Ids stay references: the app that an item comes from keeps owning it. In a browser the same links lead to the web versions, for example `chores://` to `https://st-boniface.github.io/chores/#`. What follows the `#` stays in the browser.
 
 ## Development
 
