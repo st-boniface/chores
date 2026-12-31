@@ -3,11 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -28,6 +26,8 @@ import {
   type ChoreBoard,
   type ChoreSource,
 } from '../lib/chores';
+import { shareAppLink } from '../platform/share-app-link';
+import { useAppLinks } from '../platform/use-app-links';
 
 const STORAGE_KEY = '@example-apps/chores/board-v1';
 
@@ -87,30 +87,22 @@ export default function ChoresApp() {
     return () => clearTimeout(timer);
   }, [board, hydrated]);
 
-  useEffect(() => {
-    const handleUrl = (url: string) => {
-      const maintenance = parseMaintenanceChoreHandoff(url);
-      if (maintenance) {
-        setSource(maintenance.source);
-        setTitle(maintenance.title);
-        setDueOn(maintenance.dueOn);
-        setMessage('Chore received from Home Maintenance.');
-        return;
-      }
+  useAppLinks('chores', (url) => {
+    const maintenance = parseMaintenanceChoreHandoff(url);
+    if (maintenance) {
+      setSource(maintenance.source);
+      setTitle(maintenance.title);
+      setDueOn(maintenance.dueOn);
+      setMessage('Chore received from Home Maintenance.');
+      return;
+    }
 
-      const imported = parseBoardImportHandoff(url);
-      if (imported) {
-        setIncomingBoard(imported);
-        setMessage('Shared chore board received. Review it before replacing local state.');
-      }
-    };
-
-    void Linking.getInitialURL().then((url) => {
-      if (url) handleUrl(url);
-    });
-    const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url));
-    return () => subscription.remove();
-  }, []);
+    const imported = parseBoardImportHandoff(url);
+    if (imported) {
+      setIncomingBoard(imported);
+      setMessage('Shared chore board received. Review it before replacing local state.');
+    }
+  });
 
   const orderedChores = useMemo(
     () =>
@@ -183,10 +175,8 @@ export default function ChoresApp() {
       return;
     }
     try {
-      await Share.share({
-        title: 'Shared Chores board snapshot',
-        message: buildBoardImportHandoff(board),
-      });
+      const result = await shareAppLink('Shared Chores board', buildBoardImportHandoff(board));
+      if (result === 'copied') setMessage('Link copied. Whoever opens it gets a copy of this board.');
     } catch {
       setMessage('The board snapshot could not be shared on this device.');
     }
